@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "440433375678",
+    "project_id": "app-thue-xe-ae2d1",
+    "storage_bucket": "app-thue-xe-ae2d1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:440433375678:android:6e2e859b201fd91ff5a1ef",
+        "android_client_info": {
+          "package_name": "com.thuexe.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBE7buTvfYiT3uZ5Kt1WBbGbsP5W_bSUqg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

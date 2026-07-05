@@ -1,4 +1,4 @@
-package com.example.thue_xe_app
+package com.thuexe.app
 
 import io.flutter.embedding.android.FlutterActivity
 
