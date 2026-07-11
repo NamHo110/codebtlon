@@ -6,6 +6,7 @@ import 'providers/motorbike_provider.dart';
 import 'providers/order_provider.dart';
 import 'providers/notification_provider.dart';
 import 'screens/main_navigation_screen.dart';
+import 'screens/auth/login_screen.dart';
 // import 'firebase_options.dart'; // MỞ COMMENT dòng này sau khi chạy 'flutterfire configure'
 
 void main() async {
@@ -55,8 +56,23 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F4C81)), // Tông xanh Navy thanh lịch
         useMaterial3: true,
       ),
-      // Chỉ định trang chính điều hướng (Ban đầu dẫn tới màn hình trống MainNavigationScreen)
-      home: const MainNavigationScreen(),
+      // Lắng nghe trạng thái đăng nhập để điều phối màn hình tương ứng
+      home: Consumer<AuthProvider>(
+        builder: (context, authProvider, _) {
+          if (authProvider.isLoading) {
+            return const Scaffold(
+              body: Center(
+                child: CircularProgressIndicator(
+                  color: Color(0xFF0F4C81),
+                ),
+              ),
+            );
+          }
+          return authProvider.isLoggedIn 
+              ? const MainNavigationScreen() 
+              : const LoginScreen();
+        },
+      ),
     );
   }
 }
