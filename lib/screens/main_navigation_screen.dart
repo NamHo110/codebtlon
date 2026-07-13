@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../providers/auth_provider.dart';
 import 'home/home_screen.dart';
 import 'saved/saved_screen.dart';
 import 'orders/orders_screen.dart';
@@ -13,8 +15,6 @@ class MainNavigationScreen extends StatefulWidget {
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
-  int _selectedIndex = 0;
-
   // Danh sách 5 màn hình tương ứng với 5 tab điều hướng dưới chân trang
   final List<Widget> _screens = const [
     HomeScreen(),
@@ -24,19 +24,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     ProfileScreen(),
   ];
 
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context);
+    final selectedIndex = authProvider.currentTabIndex;
+
     return Scaffold(
       extendBody: true, // Cho phép nội dung trang hiển thị tràn xuống dưới thanh điều hướng nổi
       // Sử dụng IndexedStack để giữ trạng thái cuộn/tìm kiếm của từng tab khi chuyển đổi qua lại
       body: IndexedStack(
-        index: _selectedIndex,
+        index: selectedIndex,
         children: _screens,
       ),
       bottomNavigationBar: SafeArea(
@@ -48,18 +45,20 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               borderRadius: BorderRadius.circular(30), // Tạo hình dáng bo tròn "đảo nổi"
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withAlpha(20),
-                  blurRadius: 15,
-                  spreadRadius: 2,
-                  offset: const Offset(0, 5), // Bóng mờ hướng xuống dưới
+                  color: Colors.black.withAlpha(38), // Tăng độ đậm (khoảng 15% opacity)
+                  blurRadius: 20, // Tăng độ mịn mờ
+                  spreadRadius: 3, // Tăng độ rộng lan tỏa của bóng đổ
+                  offset: const Offset(0, 2), // Bóng lan nhẹ lên cả phía trên
                 )
               ],
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(30),
               child: BottomNavigationBar(
-                currentIndex: _selectedIndex,
-                onTap: _onItemTapped,
+                currentIndex: selectedIndex,
+                onTap: (index) {
+                  authProvider.setTabIndex(index);
+                },
                 type: BottomNavigationBarType.fixed, // Đảm bảo hiển thị đầy đủ icon và nhãn cho 5 tab
                 selectedItemColor: const Color(0xFF0F4C81), // Màu xanh Navy chủ đạo
                 unselectedItemColor: Colors.grey.shade400,

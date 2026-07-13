@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/order_provider.dart';
+import '../motorbike/add_motorbike_screen.dart';
+import 'edit_profile_screen.dart';
+import 'settings_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -36,6 +40,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
         centerTitle: true,
         backgroundColor: themeColor,
         elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.edit_note, color: Colors.white),
+            tooltip: 'Chỉnh sửa thông tin',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const EditProfileScreen()),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.settings, color: Colors.white),
+            tooltip: 'Cài đặt',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SettingsScreen()),
+              );
+            },
+          ),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -216,7 +242,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         icon: Icons.add_photo_alternate_outlined,
                         title: 'Đăng ký xe cho thuê mới',
                         onTap: () {
-                          _showPlaceholderDialog('Đăng ký xe mới');
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const AddMotorbikeScreen()),
+                          );
                         },
                       ),
                       const Divider(height: 1, indent: 56),
@@ -232,7 +261,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         icon: Icons.receipt_long_outlined,
                         title: 'Đơn yêu cầu thuê xe khách gửi',
                         onTap: () {
-                          _showPlaceholderDialog('Đơn yêu cầu thuê xe');
+                          Provider.of<OrderProvider>(context, listen: false).setSelectedSubTabIndex(1);
+                          authProvider.setTabIndex(2);
                         },
                       ),
                     ] else ...[
@@ -240,7 +270,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         icon: Icons.history_outlined,
                         title: 'Lịch sử đơn đặt thuê xe',
                         onTap: () {
-                          _showPlaceholderDialog('Lịch sử đơn thuê');
+                          Provider.of<OrderProvider>(context, listen: false).setSelectedSubTabIndex(0);
+                          authProvider.setTabIndex(2);
                         },
                       ),
                       const Divider(height: 1, indent: 56),
@@ -248,16 +279,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         icon: Icons.favorite_border_outlined,
                         title: 'Danh sách xe đã lưu',
                         onTap: () {
-                          _showPlaceholderDialog('Xe đã lưu');
+                          authProvider.setTabIndex(1);
                         },
                       ),
                     ],
                     const Divider(height: 1, indent: 56),
                     _buildMenuItem(
-                      icon: Icons.shield_outlined,
-                      title: 'Bảo mật & Đổi mật khẩu',
+                      icon: Icons.settings_outlined,
+                      title: 'Cài đặt hệ thống',
                       onTap: () {
-                        _showPlaceholderDialog('Bảo mật & Đổi mật khẩu');
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => const SettingsScreen()),
+                        );
                       },
                     ),
                     const Divider(height: 1, indent: 56),

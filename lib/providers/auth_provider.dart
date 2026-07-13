@@ -9,11 +9,18 @@ class AuthProvider extends ChangeNotifier {
   UserModel? _currentUser;
   bool _isLoading = false;
   String? _errorMessage;
+  int _currentTabIndex = 0;
 
   UserModel? get currentUser => _currentUser;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   bool get isLoggedIn => _currentUser != null;
+  int get currentTabIndex => _currentTabIndex;
+
+  void setTabIndex(int index) {
+    _currentTabIndex = index;
+    notifyListeners();
+  }
 
   // Xác định xem Firebase có khả dụng hay không
   bool get isFirebaseAvailable {
@@ -192,6 +199,20 @@ class AuthProvider extends ChangeNotifier {
         await _authService.updateUserProfile(_currentUser!);
       } catch (e) {
         debugPrint("Lỗi đồng bộ danh sách xe đã lưu lên Firestore: $e");
+      }
+    }
+  }
+
+  // Cập nhật thông tin tài khoản người dùng
+  Future<void> updateProfile(UserModel updatedUser) async {
+    _currentUser = updatedUser;
+    notifyListeners();
+
+    if (isFirebaseAvailable) {
+      try {
+        await _authService.updateUserProfile(updatedUser);
+      } catch (e) {
+        debugPrint("Lỗi khi cập nhật profile lên Firestore: $e");
       }
     }
   }

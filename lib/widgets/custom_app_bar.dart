@@ -17,27 +17,25 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       centerTitle: false,
       title: Row(
         children: [
-          // Logo Xe máy bên góc trái
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: const Color(0xFF0F4C81).withAlpha(26),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: const Icon(
-              Icons.motorcycle,
-              color: Color(0xFF0F4C81),
-              size: 24,
+          // Logo ảnh mới trên góc trái
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.asset(
+              'assets/images/logo.png',
+              width: 38,
+              height: 38,
+              fit: BoxFit.contain,
             ),
           ),
           const SizedBox(width: 10),
-          // Tên ứng dụng
+          // Tên ứng dụng mới "Go Bike"
           const Text(
-            'APP Thuê Xe Máy',
+            'Go Bike',
             style: TextStyle(
               color: Color(0xFF0F4C81),
               fontWeight: FontWeight.bold,
-              fontSize: 18,
+              fontSize: 22,
+              letterSpacing: 0.5,
             ),
           ),
         ],
