@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../models/order_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/order_provider.dart';
+import 'order_detail_screen.dart';
 
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
@@ -10,7 +11,7 @@ class OrdersScreen extends StatelessWidget {
   String _formatPrice(double price) {
     return price.toStringAsFixed(0).replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]}.',
+          (Match m) => '${m[1]}.',
     );
   }
 
@@ -100,12 +101,12 @@ class OrdersScreen extends StatelessWidget {
   }
 
   Widget _buildOrderList(
-    BuildContext context,
-    List<OrderModel> orderList, {
-    required bool isLenderTab,
-    required OrderProvider orderProvider,
-    required Color themeColor,
-  }) {
+      BuildContext context,
+      List<OrderModel> orderList, {
+        required bool isLenderTab,
+        required OrderProvider orderProvider,
+        required Color themeColor,
+      }) {
     if (orderList.isEmpty) {
       return SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -166,12 +167,12 @@ class OrdersScreen extends StatelessWidget {
   }
 
   Widget _buildOrderCard(
-    BuildContext context,
-    OrderModel order,
-    bool isLender,
-    OrderProvider orderProvider,
-    Color themeColor,
-  ) {
+      BuildContext context,
+      OrderModel order,
+      bool isLender,
+      OrderProvider orderProvider,
+      Color themeColor,
+      ) {
     Color statusColor;
     String statusText;
 
@@ -195,177 +196,187 @@ class OrdersScreen extends StatelessWidget {
         break;
     }
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withAlpha(10),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => OrderDetailScreen(order: order, isLenderTab: isLender),
           ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(14),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Ảnh xe máy nhỏ
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: order.motorbikeImageUrl.isNotEmpty
-                      ? Image.network(
-                          order.motorbikeImageUrl,
-                          width: 80,
-                          height: 80,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) => Container(
-                            width: 80,
-                            height: 80,
-                            color: Colors.grey.shade100,
-                            child: const Icon(Icons.motorcycle, color: Colors.grey),
-                          ),
-                        )
-                      : Container(
-                          width: 80,
-                          height: 80,
-                          color: Colors.grey.shade100,
-                          child: const Icon(Icons.motorcycle, color: Colors.grey),
-                        ),
-                ),
-                const SizedBox(width: 14),
-
-                // Thông tin chi tiết đơn hàng
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              order.motorbikeName,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF1E1E1E)),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: statusColor.withAlpha(26),
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              statusText,
-                              style: TextStyle(color: statusColor, fontSize: 11, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        'Thời gian: ${_formatDate(order.startDate)} - ${_formatDate(order.endDate)}',
-                        style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Thanh toán: ${order.paymentMethod}',
-                        style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text('Tổng tiền:', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                          Text(
-                            '${_formatPrice(order.totalPrice)}đ',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: themeColor),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withAlpha(10),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
             ),
-          ),
-
-          // Các nút hành động (nếu có)
-          if (order.status == 'pending' || (isLender && order.status == 'approved')) ...[
-            const Divider(height: 1),
+          ],
+        ),
+        child: Column(
+          children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              padding: const EdgeInsets.all(14),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (!isLender && order.status == 'pending') ...[
-                    // Nút hủy dành cho khách thuê
-                    TextButton.icon(
-                      onPressed: () => _updateStatus(context, orderProvider, order.id, 'cancelled', 'Đã hủy đơn thuê!'),
-                      icon: const Icon(Icons.cancel_outlined, color: Colors.redAccent, size: 18),
-                      label: const Text('Hủy yêu cầu', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
-                    ),
-                  ],
-                  if (isLender && order.status == 'pending') ...[
-                    // Nút từ chối cho chủ xe
-                    TextButton.icon(
-                      onPressed: () => _updateStatus(context, orderProvider, order.id, 'cancelled', 'Đã từ chối đơn hàng!'),
-                      icon: const Icon(Icons.close, color: Colors.redAccent, size: 18),
-                      label: const Text('Từ chối', style: TextStyle(color: Colors.redAccent)),
-                    ),
-                    const SizedBox(width: 8),
-                    // Nút chấp nhận cho chủ xe
-                    ElevatedButton.icon(
-                      onPressed: () => _updateStatus(context, orderProvider, order.id, 'approved', 'Đã phê duyệt đơn hàng!'),
-                      icon: const Icon(Icons.check, size: 18, color: Colors.white),
-                      label: const Text('Phê duyệt', style: TextStyle(fontWeight: FontWeight.bold)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        minimumSize: Size.zero,
+                  // Ảnh xe máy nhỏ
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: order.motorbikeImageUrl.isNotEmpty
+                        ? Image.network(
+                      order.motorbikeImageUrl,
+                      width: 80,
+                      height: 80,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => Container(
+                        width: 80,
+                        height: 80,
+                        color: Colors.grey.shade100,
+                        child: const Icon(Icons.motorcycle, color: Colors.grey),
                       ),
+                    )
+                        : Container(
+                      width: 80,
+                      height: 80,
+                      color: Colors.grey.shade100,
+                      child: const Icon(Icons.motorcycle, color: Colors.grey),
                     ),
-                  ],
-                  if (isLender && order.status == 'approved') ...[
-                    // Chủ xe bấm xác nhận hoàn thành khi khách trả xe
-                    ElevatedButton.icon(
-                      onPressed: () => _updateStatus(context, orderProvider, order.id, 'completed', 'Xác nhận trả xe thành công!'),
-                      icon: const Icon(Icons.done_all, size: 18, color: Colors.white),
-                      label: const Text('Xác nhận trả xe', style: TextStyle(fontWeight: FontWeight.bold)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: themeColor,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        minimumSize: Size.zero,
-                      ),
+                  ),
+                  const SizedBox(width: 14),
+
+                  // Thông tin chi tiết đơn hàng
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                order.motorbikeName,
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF1E1E1E)),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: statusColor.withAlpha(26),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                statusText,
+                                style: TextStyle(color: statusColor, fontSize: 11, fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          'Thời gian: ${_formatDate(order.startDate)} - ${_formatDate(order.endDate)}',
+                          style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Thanh toán: ${order.paymentMethod}',
+                          style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text('Tổng tiền:', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                            Text(
+                              '${_formatPrice(order.totalPrice)}đ',
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: themeColor),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),
+
+            // Các nút hành động (nếu có)
+            if (order.status == 'pending' || (isLender && order.status == 'approved')) ...[
+              const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    if (!isLender && order.status == 'pending') ...[
+                      // Nút hủy dành cho khách thuê
+                      TextButton.icon(
+                        onPressed: () => _updateStatus(context, orderProvider, order.id, 'cancelled', 'Đã hủy đơn thuê!'),
+                        icon: const Icon(Icons.cancel_outlined, color: Colors.redAccent, size: 18),
+                        label: const Text('Hủy yêu cầu', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+                      ),
+                    ],
+                    if (isLender && order.status == 'pending') ...[
+                      // Nút từ chối cho chủ xe
+                      TextButton.icon(
+                        onPressed: () => _updateStatus(context, orderProvider, order.id, 'cancelled', 'Đã từ chối đơn hàng!'),
+                        icon: const Icon(Icons.close, color: Colors.redAccent, size: 18),
+                        label: const Text('Từ chối', style: TextStyle(color: Colors.redAccent)),
+                      ),
+                      const SizedBox(width: 8),
+                      // Nút chấp nhận cho chủ xe
+                      ElevatedButton.icon(
+                        onPressed: () => _updateStatus(context, orderProvider, order.id, 'approved', 'Đã phê duyệt đơn hàng!'),
+                        icon: const Icon(Icons.check, size: 18, color: Colors.white),
+                        label: const Text('Phê duyệt', style: TextStyle(fontWeight: FontWeight.bold)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          minimumSize: Size.zero,
+                        ),
+                      ),
+                    ],
+                    if (isLender && order.status == 'approved') ...[
+                      // Chủ xe bấm xác nhận hoàn thành khi khách trả xe
+                      ElevatedButton.icon(
+                        onPressed: () => _updateStatus(context, orderProvider, order.id, 'completed', 'Xác nhận trả xe thành công!'),
+                        icon: const Icon(Icons.done_all, size: 18, color: Colors.white),
+                        label: const Text('Xác nhận trả xe', style: TextStyle(fontWeight: FontWeight.bold)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: themeColor,
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          minimumSize: Size.zero,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
 
   void _updateStatus(
-    BuildContext context,
-    OrderProvider provider,
-    String id,
-    String status,
-    String message,
-  ) async {
+      BuildContext context,
+      OrderProvider provider,
+      String id,
+      String status,
+      String message,
+      ) async {
     final success = await provider.updateOrderStatus(id, status);
     if (context.mounted) {
       if (success) {

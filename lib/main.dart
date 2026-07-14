@@ -7,29 +7,18 @@ import 'providers/order_provider.dart';
 import 'providers/notification_provider.dart';
 import 'screens/main_navigation_screen.dart';
 import 'screens/auth/login_screen.dart';
-// import 'firebase_options.dart'; // MỞ COMMENT dòng này sau khi chạy 'flutterfire configure'
+import 'firebase_options.dart'; // MỞ COMMENT dòng này sau khi chạy 'flutterfire configure'
 
 void main() async {
   // Đảm bảo các dịch vụ hệ thống của Flutter được khởi tạo trước khi gọi Firebase
   WidgetsFlutterBinding.ensureInitialized();
 
   // Khởi tạo Firebase
-  try {
-    // 1. KHI CHƯA CHẠY LỆNH 'flutterfire configure':
-    // Thử khởi tạo mặc định (sẽ hoạt động nếu bạn đã cấu hình thủ công file google-services.json trên Android)
-    await Firebase.initializeApp();
-    debugPrint("Khởi tạo Firebase thành công!");
-  } catch (e) {
-    debugPrint("Lưu ý: Firebase chưa được liên kết. Vui lòng làm theo hướng dẫn cấu hình chi tiết bên dưới.");
-    // 2. KHI ĐÃ CHẠY LỆNH 'flutterfire configure':
-    // Bạn hãy mở comment đoạn code dưới đây và xóa đoạn try-catch này đi:
-    /*
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-    */
-  }
-
+// Khởi tạo Firebase
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  debugPrint("Khởi tạo Firebase thành công!");
   runApp(
     // Sử dụng MultiProvider để quản lý trạng thái toàn cục theo hướng đối tượng (OOP)
     MultiProvider(
